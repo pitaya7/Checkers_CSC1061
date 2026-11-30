@@ -14,24 +14,32 @@
 class Player {
     protected:
         Color color_;
+        int score;
 
     public:
         Player(Color color);
+        
         virtual ~Player() = default;
-
+        
         Color getColor() const;
-        std::string name() const { return color_ == Color::black ? "Black" : "Red"; }
 
+        bool isRed() const;
+        
+        int getScore;
+        
         /* Prompts UserPlayer for input, or starts AIPlayer's algorithm
          * only allows legal moves (gotten from board)
         **/
 
         virtual Move chooseMove(const Board& board, const std::vector<Move>& legalMoves) = 0;
+
+
 };
 
+
 class UserPlayer : public Player {
+    using Player::Player;
     public:
-        using Player::Player;
         Move chooseMove(const Board& board, const std::vector<Move>& legalMoves) override;
 };
 
@@ -39,9 +47,11 @@ class UserPlayer : public Player {
 
 /* Non-user opponent. 
  * Lower difficulty (selected by user) chooses worse moves.
- * TODO: implement coh
+ * TODO: implement choosemove
 */
 class AIPlayer : public Player {
+    //using Player::Player;
+
     private:
         int difficulty_;
 

@@ -31,11 +31,12 @@ class Piece
         Color color_;
         Location location_;
         std::vector<Location> moveOffsets;
-        int captured();
+        //int captured();
 
     public:
         Piece(Color, Location);
         Piece(Color, int, int);
+        Piece(const Piece&) = default;
 
         virtual ~Piece() = default;
 
@@ -51,9 +52,9 @@ class Piece
 
         Location getLocation() const;
 
+        virtual Piece* clone() const = 0;
+
 };
-
-
 
 
 
@@ -68,12 +69,13 @@ class Piece
 class Man : public Piece 
 {
     using Piece::Piece;
-    
+public:   
     char getSymbol() const override {
         return (color_ == red) ? 'r' : 'b';
     }
 
     std::vector<Location> getOffsets() const override;
+    Piece* clone() const override;
 };
 
 
@@ -85,12 +87,13 @@ class Man : public Piece
 class King : public Piece 
 {
     using Piece::Piece;
-
+public:
     char getSymbol() const override {
         return (color_ == red) ? 'R' : 'B';
     }
 
     std::vector<Location> getOffsets() const override;
+    Piece* clone() const override;
 
 };
 

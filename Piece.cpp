@@ -10,7 +10,6 @@
 #include <vector>
 
 
-//Move m =
 
 
 // Constructor taking a Location
@@ -22,41 +21,54 @@ Piece::Piece(Color color, Location start_position) {
 
 // Constructor taking location values and storing as a Location
 Piece::Piece(Color color, int row, int column) {
-    // Constructor
     Piece::color_ = color;
     Piece::location_ = Location{row,column};
     //Piece::moveOffsets = Piece::getOffsets();
 };
 
+
+
 Location Piece::getLocation() const {
     return location_;
 };
 
-
+Color Piece::getColor() const {
+    return color_;
+}
 
 
 void Piece::moveTo(Location destination) {
-    
+    location_ = destination;
 };
 
 
 
+/// Man ///
 
 
-
-
-
+Piece* Man::clone() const {
+   return new Man(*this);
+}
 
 /* Black piece moves black side --> red side (up left or up right)
  * Red piece moves red side --> black side (down left or down right)
 */
 std::vector<Location> Man::getOffsets() const {
     if (color_ == Color::black)
-        return std::vector<Location>{{1,1}, {-1,1}};
+        return std::vector<Location>{{1,1}, {1,-1}};
     else
         return std::vector<Location>{{-1,1},{-1,-1}};
 
 };
+
+
+
+
+//// King ////
+
+Piece* King::clone() const {
+   return new King(*this);
+}
 
 // Either color king can move both up left/right and down left/right 
 std::vector<Location> King::getOffsets() const {
@@ -65,3 +77,4 @@ std::vector<Location> King::getOffsets() const {
                                  {-1,1}, 
                                  {-1,-1} };
 };
+

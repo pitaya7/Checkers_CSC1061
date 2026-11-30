@@ -3,8 +3,7 @@
 #define BOARD_H
 
 
-#include <memory>
-#include <optional>
+#include <vector>
 #include "Piece.h"
 #include "Location.h"
 #include "BoardHashMap.h"
@@ -34,8 +33,10 @@ static const int BOARD_SIZE = 8;
 
 struct Move
 {
+    // for moves with multiple jumps, collect capturable pieces to remove at once
     Location start;
     Location end;
+    std::vector<Location> captured;
 };
 
 
@@ -43,29 +44,41 @@ class Board
 {            
 private:
     BoardHashMap pieces; 
+    
+    // called by Board's own movePiece()
+    void maybePromote(const Location&);
 
 public:
     Board();
-    ~Board();
+    ~Board() = default;
+
     
-    void displayBoard(Color side);
+    void displayBoard(Color side) const;
     
-    // getMoves(Piece) const;  TODO
+    std::vector<Move> getMoves(Color) const; // for all [color] pieces
     
     /* movePiece: Takes Piece to move either directly, or by 
     * using the board map and Location.
     */
     
     bool movePiece(Location, Location destination);  
-    //bool movePiece(Piece&, Location destination); 
+    void moveMove(const Move&); 
     
-    auto getPieces() const {
-        return pieces.getAll();
-    };
+    std::vector<Square> getPieces() const;
     
     // nullptr if the location doesn't have a piece
-    Piece* getPiece(const Location&);
+    Piece* getPiece(const Location&) const;
+
+    //bool capturePiece(const Location&);
+
+
+    bool removePiece(const Location& loc);
+
+    int pieceCount() const;
     
+    Board& operator=(const Board& other);
+
+
 };
 
 
