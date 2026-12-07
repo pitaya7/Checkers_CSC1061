@@ -48,6 +48,7 @@ private:
     // called by Board's own movePiece()
     void maybePromote(const Location&);
 
+
 public:
     Board();
     ~Board() = default;
@@ -55,12 +56,10 @@ public:
     
     void displayBoard(Color side) const;
     
-    std::vector<Move> getMoves(Color) const; // for all [color] pieces
+    // all moves for all [color] pieces
+    std::vector<Move> getMoves(Color) const; 
     
-    /* movePiece: Takes Piece to move either directly, or by 
-    * using the board map and Location.
-    */
-    
+
     bool movePiece(Location, Location destination);  
     void moveMove(const Move&); 
     
@@ -76,7 +75,6 @@ public:
 
     int pieceCount() const;
     
-    Board& operator=(const Board& other);
 
 
 };

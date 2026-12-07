@@ -61,6 +61,9 @@ std::vector<Location> Man::getOffsets() const {
 
 };
 
+bool Man::isKing() const {
+    return false;
+}
 
 
 
@@ -78,3 +81,6 @@ std::vector<Location> King::getOffsets() const {
                                  {-1,-1} };
 };
 
+bool King::isKing() const {
+    return true;
+}

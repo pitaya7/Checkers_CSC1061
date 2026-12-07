@@ -10,6 +10,9 @@
 #include "Piece.h"
 
 
+const int MAN_VALUE = 10;
+const int KING_VALUE = 15;
+const int SCORE_MARGIN = 100;
 
 class Player {
     protected:
@@ -24,13 +27,12 @@ class Player {
         Color getColor() const;
 
         bool isRed() const;
+
         
         int getScore;
         
-        /* Prompts UserPlayer for input, or starts AIPlayer's algorithm
-         * only allows legal moves (gotten from board)
-        **/
-
+        // Prompts UserPlayer for input, or starts AIPlayer's algorithm
+        // only allows legal moves (gotten from board)
         virtual Move chooseMove(const Board& board, const std::vector<Move>& legalMoves) = 0;
 
 
@@ -50,13 +52,19 @@ class UserPlayer : public Player {
  * TODO: implement choosemove
 */
 class AIPlayer : public Player {
-    //using Player::Player;
+    using Player::Player;
 
     private:
         int difficulty_;
+        int getBestScore(const Board&, int depth, Color turn) const;
 
     public:
-        AIPlayer(Color color, int difficulty) : Player(color), difficulty_(difficulty) {}
+        // constructor with difficulty
+        AIPlayer(Color, int);
+
+        // quantintative measure of how favourable the board is to the AI
+        int appraise(const Board& board) const;
+
         Move chooseMove(const Board& board, const std::vector<Move>& legalMoves) override;
 };
 

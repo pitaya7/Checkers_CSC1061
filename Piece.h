@@ -31,7 +31,6 @@ class Piece
         Color color_;
         Location location_;
         std::vector<Location> moveOffsets;
-        //int captured();
 
     public:
         Piece(Color, Location);
@@ -45,14 +44,17 @@ class Piece
 
         Color getColor() const;
 
+        virtual bool isKing() const = 0;
+
         virtual std::vector<Location> getOffsets() const = 0;
 
         // Symbol to be shown on board display (b/r for Man, B/R for King)
         virtual char getSymbol() const = 0;
 
+        virtual Piece* clone() const = 0;
+        
         Location getLocation() const;
 
-        virtual Piece* clone() const = 0;
 
 };
 
@@ -76,6 +78,7 @@ public:
 
     std::vector<Location> getOffsets() const override;
     Piece* clone() const override;
+    bool isKing() const override;
 };
 
 
@@ -94,6 +97,7 @@ public:
 
     std::vector<Location> getOffsets() const override;
     Piece* clone() const override;
+    bool isKing() const override;
 
 };
 

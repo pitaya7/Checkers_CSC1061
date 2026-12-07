@@ -4,7 +4,6 @@
 #include "Location.h"
 
 #include "Piece.h"
-#include <memory>
 #include <iostream>
 #include <ncurses.h>
 #include <vector>
@@ -21,9 +20,6 @@ Board::Board()
     // alternating columns (8 total cols)
     for (int r = 0; r < BOARD_SIZE; r++) 
     {
-        
-    //TODO: test
-
         Color color;
 
         if (r < 3) { // first 3 rows
@@ -36,14 +32,8 @@ Board::Board()
             continue; // ignore middle rows (no pieces)
         }
 
-        int c; // column
-        if (r % 2 == 0){
-            // rows 0, 2, 6 have pieces at col 0
-            c = 0; 
-        }
-        else {
-            c = 1; // other rows are offset by 1
-        }
+        // rows 0, 2, 6 have pieces at col 0, odd rows offset by 1
+        int c = (r % 2 == 0) ? 0 : 1;
 
         while (c < BOARD_SIZE) {
             Location loc{r, c};
@@ -51,7 +41,6 @@ Board::Board()
 
             c += 2;  // piece every other col
         }
-
     }
 };
 
@@ -71,22 +60,51 @@ int Board::pieceCount() const {
 }
 
 
+vector<Move> Board::getMoves(Color color) const 
+{
+    vector<Move> jumps; // forced captures
+    vector<Move> moves; // normal moves (by 1 diagonal)
 
-vector<Move> Board::getMoves(Color color) const {
-    vector<Move> moves;
-    for (const Square& sq : pieces.getAll()){
+    for (const Square& sq : pieces.getAll()) {
+        if (sq.piece->getColor() != color) { 
+            continue; 
+        }
+
+        //vector<Location> captured;  // only jumps
+
+        // put result into jumps and captured
+        //findJumps(sq.piece, sq.location, sq.location, captured);
 
 
+        for (const Location& offset : sq.piece->getOffsets()) {
+
+            Location next_sq = sq.location + offset;
+            Location next_next_sq = sq.location + offset * 2; // where a jump would go
+
+            //normal moves
+            if (BoardHashMap::isValid(next_sq) && getPiece(next_sq) == nullptr) {
+                moves.push_back(Move{sq.location, next_sq, {}});
+            }
+
+            // jump
+            Piece* other = getPiece(next_sq);
+            if (other != nullptr && other->getColor() != color &&
+                BoardHashMap::isValid(next_next_sq) && getPiece(next_next_sq) == nullptr) {
+                moves.push_back(Move{sq.location, next_next_sq, {next_sq}});
+            }
+        }
     }
-    // TODO: forced captures
 
+    if (!jumps.empty())
+        return jumps; 
     return moves;
-}
+};
 
 
 
 // checks if locations are valid and square is unoccupied
-bool Board::movePiece(Location current, Location destination) {
+bool Board::movePiece(Location current, Location destination) 
+{
     if (!pieces.contains(current))
         return false;   // nothing to move
     if (!BoardHashMap::isValid(destination) || pieces.contains(destination))
@@ -106,24 +124,23 @@ bool Board::movePiece(Location current, Location destination) {
 };
 
 // takes a Move (which should only be created for valid moves)
-void Board::moveMove(const Move& move) {
+void Board::moveMove(const Move& move) 
+{
     for (const auto& sq : move.captured)
         removePiece(sq);
+
+    movePiece(move.start, move.end);
 };
 
-bool Board::removePiece(const Location& loc){
+bool Board::removePiece(const Location& loc) {
     return pieces.erase(loc);
 };
 
-
-//bool Board::capturePiece(const Location& loc){
-//};
-
 // promote if piece is on far side of board, otherwise do nothing
 // black needs to be on row 7 (= BOARD_SIZE - 1) and red on 0
-void Board::maybePromote(const Location& loc){
+void Board::maybePromote(const Location& loc) {
     Piece* p = pieces.get(loc);
-    if (!p || p->getSymbol() == 'R' || p->getSymbol() == 'B')
+    if (!p || p->isKing())
         return;   // p is nullptr (empty loc) or is a King
 
     Color c = p->getColor();
@@ -134,9 +151,13 @@ void Board::maybePromote(const Location& loc){
     }  
 };
 
+
 // print board to console
-void Board::displayBoard(Color side) const {
-// TODO: flipped view depending on side 
+void Board::displayBoard(Color side) const 
+{
+    bool sideBlack = (side == Color::black);
+    
+
 
     cout << "   ";
     for (int i = 0; i < BOARD_SIZE; i++){
@@ -149,20 +170,23 @@ void Board::displayBoard(Color side) const {
     }
     cout << "+\n";
 
-    for (int r = 0; r < BOARD_SIZE; r++){
-        cout << ' ' << r << "| ";
+    for (int i = 0; i < BOARD_SIZE; i++){
+        int row = sideBlack ? BOARD_SIZE - 1 - i : i; 
+        cout << ' ' << i << "| ";
         for (int c = 0; c < BOARD_SIZE; c++){
-            //Location loc{r, c};
-            Piece* p = Board::getPiece(Location{r,c});
+            int col = c; //sideBlack ? i : BOARD_SIZE - 1 - i;
+
+            Location loc{row, col};
+            Piece* p = Board::getPiece(loc);
             if (p){
                 cout << p->getSymbol(); 
             }
-            else {
-                cout << " ";
+            else {  // '.' for valid dark squares
+                cout << (BoardHashMap::isValid(loc) ? '.' : ' ');
             }
-            cout << " ";
+            cout << ' ';
         }    
-        cout << "|" << endl;    
+        cout << "|\n";    
     }
 
     cout << "  +-";
@@ -174,4 +198,4 @@ void Board::displayBoard(Color side) const {
 
 
 
-}
+};

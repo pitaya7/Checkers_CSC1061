@@ -18,7 +18,7 @@ inline bool operator==(const Location& first, const Location& second) {
     return first.row == second.row && first.column == second.column;
 }
     
-// Creates new Location with the summed rows and columns of 
+// Creates new Location with the summed rows and columns 
 inline Location operator+(const Location& first, const Location& second) {
     return Location{first.row + second.row, first.column + second.column};
 }
@@ -38,13 +38,13 @@ inline Location operator++(const Location& first) {
     return Location{(first.row + 1), (first.column + 1)};
 }
 
-inline bool operator>=(const Location& first, const Location& second) {
+/* inline bool operator>=(const Location& first, const Location& second) {
     return (first.row >= second.row && first.column >= second.column);
 }
 
 inline bool operator>=(const Location& first, const int second) {
     return (first.row >= second && first.column >= second);
-}
+} */
 
 
 // inline bool operator<(const Location& first, const int second) {

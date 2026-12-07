@@ -3,6 +3,7 @@
 
 #include "Location.h"
 #include "Piece.h"
+#include <cmath>
 #include <vector>
 
 
@@ -136,18 +137,54 @@ public:
         num_pcs = 0;
     }
 
+	// deep copy
+	BoardHashMap(const BoardHashMap& other) {
+		this->num_pcs = other.num_pcs;
+
+
+ 		// for each square, if other has a piece on it, copy
+		// otherwise keep empty
+		for (int i = 0; i < NUM_SQUARES; i++){
+			if (other.table[i]){
+				table[i] = other.table[i]->clone();
+			}
+			else {
+				table[i] = nullptr;
+			}
+		}
+	}
 
 	/* For squares with pieces (table[i] != nullptr), add a square
 		with the location (unhash i) and piece
 	*/
 	std::vector<Square> getAll() const {
-		std::vector<Square> all_squares(num_pcs);
+		std::vector<Square> all_squares;
+		all_squares.reserve(num_pcs); // makes space without filling
+
 		for (int i=0; i < NUM_SQUARES; i++){
 			if (table[i]) // if there is a piece there
 				all_squares.push_back(Square{Unhash(i), table[i]});
 		}
 
 		return all_squares;
+	}
+
+
+	// assign this board to be equal to other board if not already
+	BoardHashMap& operator=(const BoardHashMap& other) {
+		if (this != &other) {
+			clear();
+			for (int i = 0; i < NUM_SQUARES; i++){
+				if (other.table[i]){
+					table[i] = other.table[i]->clone();
+				}
+				else {
+					table[i] = nullptr;
+				}
+			}
+			num_pcs = other.num_pcs;
+		}
+		return *this;
 	}
 
 
