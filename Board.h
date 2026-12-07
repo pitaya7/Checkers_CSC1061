@@ -1,18 +1,12 @@
-
-#ifndef BOARD_H
-#define BOARD_H
-
-
-#include <vector>
-#include "Piece.h"
-#include "Location.h"
-#include "BoardHashMap.h"
-
-// height and witdth (number of squares) of board
-static const int BOARD_SIZE = 8;
-
-
-/*  Initial Checkers board:
+/*  
+* Declaration of Board class and Move struct.
+* Move has a beginning and end location, and any piece(s) captured during it.
+* 
+* Board has a BoardHashMap which the pieces are stored in.
+* Board also has methods related to moving pieces, and displays the board.
+*
+*
+Initial Checkers board:
 *
 *    0 1 2 3 4 5 6 7 
 *  +-----------------+
@@ -30,6 +24,19 @@ static const int BOARD_SIZE = 8;
 *
 *
 */
+
+#ifndef BOARD_H
+#define BOARD_H
+
+
+#include <vector>
+#include "Piece.h"
+#include "Location.h"
+#include "BoardHashMap.h"
+
+// height and witdth (number of squares) of board
+static const int BOARD_SIZE = 8;
+
 
 struct Move
 {

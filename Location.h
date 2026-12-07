@@ -23,20 +23,12 @@ inline Location operator+(const Location& first, const Location& second) {
     return Location{first.row + second.row, first.column + second.column};
 }
 
-// adds scale to row and column of location
-inline Location operator+(const Location& first, int scale) {
-    return Location{(first.row + scale), (first.column + scale)};
-}
 
 // for use with offset locations
 inline Location operator*(const Location& first, int scale) {
     return Location{(first.row * scale), (first.column * scale)};
 }
 
-// increments row and column of location by 1
-inline Location operator++(const Location& first) {
-    return Location{(first.row + 1), (first.column + 1)};
-}
 
 /* inline bool operator>=(const Location& first, const Location& second) {
     return (first.row >= second.row && first.column >= second.column);

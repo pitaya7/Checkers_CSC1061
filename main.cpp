@@ -1,10 +1,26 @@
 /*
+ * Checkers capstone project
  * 
+ * Natalie Summers
+ * CSC 1061 
+ * December 2026
  * 
- * 
- * 
- * 
- * 
+ * Required concepts included:
+ *
+ * Abstract classes: 
+ *      - Piece class, Player class
+ * Inheritance:
+ *      - Piece->Man/King
+ *      - Player->UserPlayer/AIPlayer
+ * Polymorphism:
+ *      - Abstract class methods, e.g. Player's chooseMove method
+ * Recursion:
+ *      - AIPlayer's getBestScore method 
+ * Overloaded operators: 
+ *      - Location: ==, +, *
+ *      - BoardHashMap: =
+ * ADT implementation:
+ *      - Map/Hash table: BoardHashMap.h
  * 
 */
 
@@ -38,25 +54,24 @@ static void playGame(Player& blackPlayer, Player& redPlayer)
             currentPlayer = &redPlayer;
         }
         
-        cout << typeid(currentPlayer).name() << endl << typeid(UserPlayer).name();
-        if (typeid(currentPlayer).name() == typeid(UserPlayer).name()){ // no need to print for AI
+        if (typeid(*currentPlayer) == typeid(UserPlayer)){ // no need to print for AI
             board.displayBoard(currentPlayer->getColor());
         }
         
 
-        // check if game is over
+        // check if game is over (current player loses)
         vector<Move> legalMoves = board.getMoves(currentPlayer->getColor());
         if (legalMoves.empty()) {
-            if (currentPlayer->isRed())
-                cout << "\nRed wins\n";
+            if (currentPlayer->isRed()) 
+                cout << "\nBlack wins\n"; 
             else {
-                cout << "\nBlack wins!\n";
+                cout << "\nRed wins!\n";
             }
             return;
         }
 
         if (currentTurn < 1)
-            cout << "Move format: fromRow fromCol toRow toCol. m to list moves, q to quit)\n";
+            cout << "Move format: fromRow [enter] fromCol [enter] toRow [enter] toCol [enter]. m to list moves, q to quit)\n";
 
         // otherwise play turn
         Move move = currentPlayer->chooseMove(board, legalMoves);
@@ -98,7 +113,7 @@ int main()
             playGame(P1, P2);
         }
         else if (input == "2"){
-            cout << "Choose Difficulty.\n 1: Easy\n  2: Medium\n  3: Hard\n  q: go back\n";
+            cout << "Choose Difficulty.\n  1: Easy\n  2: Medium\n  3: Hard\n  q: go back\n ";
             string in; 
             int diff;
             cin >> in;  

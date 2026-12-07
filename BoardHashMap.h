@@ -1,9 +1,18 @@
+/* 
+ * BoardHashMap.h
+ * 
+ * Implementation of a Hash map ADT, specifically for mapping Location structs
+ * to Piece objects, representing pieces on the checkers board
+ * 
+ * For a 8x8 board size, there are no collisions between any valid locations
+ * 
+**/
+
 #ifndef BOARD_HASH_MAP_H
 #define BOARD_HASH_MAP_H
 
 #include "Location.h"
 #include "Piece.h"
-#include <cmath>
 #include <vector>
 
 
@@ -55,6 +64,22 @@ public:
 			table[i] = nullptr;
 		}
 	};
+	
+	BoardHashMap(const BoardHashMap& other) {
+		this->num_pcs = other.num_pcs;
+
+ 		// for each square, if other has a piece on it, copy
+		// otherwise keep empty
+		for (int i = 0; i < NUM_SQUARES; i++){
+			if (other.table[i]){
+				table[i] = other.table[i]->clone();
+			}
+			else {
+				table[i] = nullptr;
+			}
+		}
+	}
+
 
 	~BoardHashMap() {
 	// clear gets rid of the pieces
@@ -93,7 +118,7 @@ public:
 		
 	    int i = Hash(loc); // get index
 
-        if (table[i]) { // loc occupied, fails
+        if (table[i]) {
 			return false;
 		}
         table[i] = piece;
@@ -103,7 +128,7 @@ public:
 
 	
 
-	// removes from map but DOESN'T delete the actual piece
+	// removes from map but doesnt delete the actual piece
 	Piece* remove(const Location& loc) {
 		if (!isValid(loc))
             return nullptr;
@@ -117,17 +142,6 @@ public:
         return rmv_piece;
 	}
 
-
-	// removes and DOES delete actual pieces
-	bool erase(const Location& key){
-		Piece* rmv_piece = remove(key);
-		if (rmv_piece){
-        	delete rmv_piece; 
-        	return true;
-		}
-		return false;
-	}
-
 	// delete all pieces from map
 	void clear() {
         for (int i = 0; i < NUM_SQUARES; i++) {
@@ -137,22 +151,6 @@ public:
         num_pcs = 0;
     }
 
-	// deep copy
-	BoardHashMap(const BoardHashMap& other) {
-		this->num_pcs = other.num_pcs;
-
-
- 		// for each square, if other has a piece on it, copy
-		// otherwise keep empty
-		for (int i = 0; i < NUM_SQUARES; i++){
-			if (other.table[i]){
-				table[i] = other.table[i]->clone();
-			}
-			else {
-				table[i] = nullptr;
-			}
-		}
-	}
 
 	/* For squares with pieces (table[i] != nullptr), add a square
 		with the location (unhash i) and piece
@@ -163,7 +161,7 @@ public:
 
 		for (int i=0; i < NUM_SQUARES; i++){
 			if (table[i]) // if there is a piece there
-				all_squares.push_back(Square{Unhash(i), table[i]});
+			  all_squares.push_back(Square{Unhash(i), table[i]});
 		}
 
 		return all_squares;

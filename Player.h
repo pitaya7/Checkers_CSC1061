@@ -1,18 +1,24 @@
-
+/*
+ * Declaration for abstract Piece class its subclasses AIPlayer (computer opponent) and UserPlayer (player opponent)
+ * The UserPlayer's chooseMove prompts the user to input a move, and checks it for legality.
+ *
+ * The AIPlayer's chooseMove and appraise methods choose a move by counting the each sides pieces to 
+ *     get a "score" for how much advantage it's side has on the board, checking the resulting
+ *      board of each possible move, recursively. 
+ * The AIPlayer will tend to pick better moves if it has a high difficulty (set by user in main.cpp)
+*/
 
 #ifndef PLAYER_H
 #define PLAYER_H
 
-
-#include <string>
 #include <vector>
 #include "Board.h"
 #include "Piece.h"
 
-
+// Constants for AIPlayer methods
 const int MAN_VALUE = 10;
 const int KING_VALUE = 15;
-const int SCORE_MARGIN = 100;
+const int SCORE_MARGIN = 10;
 
 static const Move QUIT_MOVE = Move{{-11,-11},{-11,-11}, {}};
 
@@ -51,7 +57,6 @@ class UserPlayer : public Player {
 
 /* Non-user opponent. 
  * Lower difficulty (selected by user) chooses worse moves.
- * TODO: implement choosemove
 */
 class AIPlayer : public Player {
     using Player::Player;

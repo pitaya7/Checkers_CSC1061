@@ -11,8 +11,6 @@
 using namespace std;
 
 
-
-
 Board::Board() 
 {
     // initialize board with all pieces
@@ -133,7 +131,12 @@ void Board::moveMove(const Move& move)
 };
 
 bool Board::removePiece(const Location& loc) {
-    return pieces.erase(loc);
+    Piece* rmv_piece = pieces.remove(loc);
+    if (!rmv_piece)
+        return false; // not found/invalid
+
+    delete rmv_piece;
+    return true;
 };
 
 // promote if piece is on far side of board, otherwise do nothing
@@ -146,7 +149,8 @@ void Board::maybePromote(const Location& loc) {
     Color c = p->getColor();
     int lastRow = (c == black) ? BOARD_SIZE - 1 : 0;
     if (loc.row == lastRow){
-        pieces.erase(loc);                    // delete the Man
+        Piece* man = pieces.remove(loc);   // delete the Man
+        delete man;
         pieces.put(loc, new King(c, loc));    // replace w/ a King  
     }  
 };
@@ -157,7 +161,7 @@ void Board::displayBoard(Color side) const
 {
     bool sideBlack = (side == Color::black);
 
-    cout << "    ";
+    cout << "\n    ";
     for (int i = 0; i < BOARD_SIZE; i++){
         cout << i << " ";
     }

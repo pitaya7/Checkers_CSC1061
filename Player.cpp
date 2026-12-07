@@ -1,7 +1,16 @@
+/*
+ * Implementation for shared Player methods and class methods 
+ *    for UserPlayer and AIPlayer each.
+ * 
+ * Shared methods are implemented under Player.
+ *
+ * AIPlayer and UserPlayer each have a chooseMove(), and AIPlayer also a
+ *       different constructor and 2 other methods as well.
+ */
+
+
 #include "Player.h"
 #include "Piece.h"
-#include <algorithm>
-#include <cctype>
 #include <vector>
 #include <climits>
 #include <iostream>
@@ -30,7 +39,10 @@ bool Player::isRed() const {
 //// UserPlayer ///
 
 
-// promps user for keyboard input
+// prompts user for keyboard input. Each digit/character of input
+//   should be seperated by an enter press. If inputting a character, it should
+//   be the first input.
+//
 Move UserPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMoves) 
 {
     if (isRed())
@@ -64,6 +76,7 @@ Move UserPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMo
                             << m.end.row << "," << m.end.column << "); ";
               }
               cout << endl;
+              continue;
             }
             else {
                 cin.clear();
@@ -83,10 +96,9 @@ Move UserPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMo
                 return m; 
         }
 
-        cout << "Try again. h for help\n";
+        cout << "Invalid move. h for help\n";
     }
 };
-
 
 
 
@@ -183,7 +195,7 @@ int AIPlayer::getBestScore(const Board& board, int depth, Color toMove) const
         Board boardcopy = board;
         boardcopy.moveMove(m);
 
-        int score = getBestScore(boardcopy, depth - 1, (color_ == red) ? black : red);
+        int score = getBestScore(boardcopy, depth - 1, (toMove == red) ? black : red);
 
         if (toMove == color_ && score > highscore)
             highscore = score;

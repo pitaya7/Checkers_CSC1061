@@ -1,8 +1,9 @@
 /*
- * File:    Piece.h 
- * Course:  CSC 1061
+ * Piece.h 
+ * CSC 1061
  * 
- * Declaration for Piece virtual class, and subclasses Man and King.
+ * Declaration for Piece virtual class, and subclasses Man (normal piece) and King (promoted).
+ * Also contains Color enum. The colors represent teams and the pieces on each team.
 **/
 
 #ifndef PIECE_H
