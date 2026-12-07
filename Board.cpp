@@ -156,10 +156,8 @@ void Board::maybePromote(const Location& loc) {
 void Board::displayBoard(Color side) const 
 {
     bool sideBlack = (side == Color::black);
-    
 
-
-    cout << "   ";
+    cout << "    ";
     for (int i = 0; i < BOARD_SIZE; i++){
         cout << i << " ";
     }
@@ -172,9 +170,9 @@ void Board::displayBoard(Color side) const
 
     for (int i = 0; i < BOARD_SIZE; i++){
         int row = sideBlack ? BOARD_SIZE - 1 - i : i; 
-        cout << ' ' << i << "| ";
+        cout << ' ' << row << "| ";
         for (int c = 0; c < BOARD_SIZE; c++){
-            int col = c; //sideBlack ? i : BOARD_SIZE - 1 - i;
+            int col = c; //sideBlack ? i : (BOARD_SIZE - 1 - i);
 
             Location loc{row, col};
             Piece* p = Board::getPiece(loc);

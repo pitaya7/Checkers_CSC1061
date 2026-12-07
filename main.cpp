@@ -38,8 +38,11 @@ static void playGame(Player& blackPlayer, Player& redPlayer)
             currentPlayer = &redPlayer;
         }
         
-        if (typeid(currentPlayer) == typeid(AIPlayer)) // no need to print for AI
+        cout << typeid(currentPlayer).name() << endl << typeid(UserPlayer).name();
+        if (typeid(currentPlayer).name() == typeid(UserPlayer).name()){ // no need to print for AI
             board.displayBoard(currentPlayer->getColor());
+        }
+        
 
         // check if game is over
         vector<Move> legalMoves = board.getMoves(currentPlayer->getColor());
@@ -52,13 +55,22 @@ static void playGame(Player& blackPlayer, Player& redPlayer)
             return;
         }
 
+        if (currentTurn < 1)
+            cout << "Move format: fromRow fromCol toRow toCol. m to list moves, q to quit)\n";
+
         // otherwise play turn
         Move move = currentPlayer->chooseMove(board, legalMoves);
         
+        // if chooseMove returns QUIT_MOVE, quit game
+        if (move.start == QUIT_MOVE.start) { 
+            cout << "quitting\n";
+            return;
+        }
+
         board.moveMove(move);
-        cout << (currentPlayer->isRed() ? "Red" : "Black") << " moved from "
-             << move.start.row << ' ' << move.start.column << " to "
-             << move.end.row << ' ' << move.end.column << endl;
+        cout << (currentPlayer->isRed() ? "Red" : "Black") << " moved from ("
+             << move.start.row << ", " << move.start.column << ") to ("
+             << move.end.row << ", " << move.end.column << ")\n";
         
         currentTurn++;
     }
@@ -68,15 +80,17 @@ static void playGame(Player& blackPlayer, Player& redPlayer)
 
 int main()
 {
-    cout << "\n *** Welcome to checkers *** \n";
     while (true)
     {
-        cout << "\n options:\n 1: PvP\n 2: PvC\n q: quit\n";
+        cout << "\n *** Welcome to checkers ***";
+        cout << "\n Options:\n  1: PvP\n  2: PvC\n  q: quit\n";
         
         string input;
         cin >> input;
-        if (input == "q" || !cin)
+        if (input == "q" || !cin){
+            cout << "ok\n\n";
             break;
+        }
 
         UserPlayer P1(black);
         if (input == "1") {
@@ -88,20 +102,21 @@ int main()
             string in; 
             int diff;
             cin >> in;  
-            if (in != "q"){
-                if (in == "1") 
-                    diff = 1;
-                else if (in == "2") 
-                    diff = 2;
-                else if (in == "3") 
-                    diff = 3;
-                else {
-                    cout << "Invalid\n";
-                    continue;
-                }
-                AIPlayer P2(red, diff);
-                playGame(P1, P2);
+            if (in == "q"){
+                continue;
             }
+            if (in == "1") 
+                diff = 1;
+            else if (in == "2") 
+                diff = 2;
+            else if (in == "3") 
+                diff = 3;
+            else {
+                cout << "Invalid\n";
+                continue;
+            }
+            AIPlayer P2(red, diff);
+            playGame(P1, P2);
             cout << "ok\n";
             continue;
         }

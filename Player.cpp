@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "Piece.h"
 #include <algorithm>
+#include <cctype>
 #include <vector>
 #include <climits>
 #include <iostream>
@@ -32,29 +33,57 @@ bool Player::isRed() const {
 // promps user for keyboard input
 Move UserPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMoves) 
 {
-    while(true){
-        if (isRed())
+    if (isRed())
             cout << "Red";
-        else
-            cout << "Black";
-        cout << "'s turn. Input 9 for help\n";
+    else
+        cout << "Black";
+    cout << "'s turn\n";
+
+    while(true){
+        cin.clear();
         
         int in1, in2, in3, in4;
-        cin >> in1 >> in2 >> in3 >> in4;
 
-        if (in1 == 9){
-            cout << "Move format: fromRow fromCol toRow toCol. m to list moves, q to quit)\n";
-            continue;
+        cin >> in1;
+
+        // If no number recieved at cin, check if it is a char instead
+        if (!cin) { 
+            cin.clear();
+            char in_char;
+            cin >> in_char; 
+            if (in_char == 'q') {
+              return QUIT_MOVE; 
+            }
+            else if (in_char == 'h'){
+              cout << "Move format: fromRow fromCol toRow toCol. m to list moves, q to quit)\n";
+              continue;
+            }
+            else if (in_char == 'm'){
+              for (const Move& m : legalMoves){
+                  cout << "("<< m.start.row << ", "<< m.start.column << ") to ("
+                            << m.end.row << "," << m.end.column << "); ";
+              }
+              cout << endl;
+            }
+            else {
+                cin.clear();
+                cin.ignore(1000, '\n');
+                cout << "Try again.\n";
+                continue;
+            }
         }
+
+        cin >> in2 >> in3 >> in4;
 
         Location from{in1, in2};
-        Location to{in3, in4};
+        Location dest{in3, in4};
 
         for (const Move& m : legalMoves) {
-            if (m.start == from && m.end == to)
-                return m;  // return legal move
+            if (m.start == from && m.end == dest)
+                return m; 
         }
-        cout << "Try again\n";
+
+        cout << "Try again. h for help\n";
     }
 };
 
@@ -100,7 +129,6 @@ Move AIPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMove
     // since the best move might still be bad (negative score)
     int bestScore = INT_MIN; 
     
-    //int score = function that recursively checks moves; 
     for (const Move& m : legalMoves) {
         Board copy = board;
         copy.moveMove(m);
@@ -108,14 +136,14 @@ Move AIPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMove
         // Try to maximize score after making this move
         int score = getBestScore(copy, difficulty_ - 1, (color_ == red) ? black : red);
 
+    
         // TODO: erase if not within margin away from score
         if (score > (bestScore + SCORE_MARGIN)) {
             bestScore = score;
             bestMoves.clear();
             bestMoves.insert(bestMoves.begin(), m);
         }
-        else if (score >= bestScore) {
-            // tied with the best: add to the list
+        else if (score >= (bestScore - SCORE_MARGIN)) {
             bestMoves.push_back(m);
         }
     }
@@ -123,6 +151,7 @@ Move AIPlayer::chooseMove(const Board& board, const std::vector<Move>& legalMove
     // more likely to chose a bad move with low difficulty
     int self_sabotage = rand() % (4 - difficulty_);
     
+    // ignore the line above if bestMoves is too small
     if (self_sabotage >= bestMoves.size())
         return bestMoves[0];
 

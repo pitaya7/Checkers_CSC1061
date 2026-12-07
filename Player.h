@@ -14,6 +14,8 @@ const int MAN_VALUE = 10;
 const int KING_VALUE = 15;
 const int SCORE_MARGIN = 100;
 
+static const Move QUIT_MOVE = Move{{-11,-11},{-11,-11}, {}};
+
 class Player {
     protected:
         Color color_;
@@ -29,10 +31,10 @@ class Player {
         bool isRed() const;
 
         
-        int getScore;
-        
         // Prompts UserPlayer for input, or starts AIPlayer's algorithm
         // only allows legal moves (gotten from board)
+        // a return value equivalent to QUIT_MOVE (defined at top of this page) means
+        // the user chooses to exit
         virtual Move chooseMove(const Board& board, const std::vector<Move>& legalMoves) = 0;
 
 
